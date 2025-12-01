@@ -1,0 +1,75 @@
+-- =========================== CONCESSIONÁRIAS ===========================
+CREATE TABLE concessionarias (
+    idConcessionaria INT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    cidade VARCHAR(100),
+    uf VARCHAR(2)
+);
+-- =========================== CLIENTES ===========================
+CREATE TABLE clientes (
+    idCliente INT PRIMARY KEY,
+    cpf VARCHAR(20) NOT NULL UNIQUE,
+    nome VARCHAR(100) NOT NULL,
+    cidade VARCHAR(100),
+    uf VARCHAR(2),
+    telefone VARCHAR(20)
+);
+-- =========================== VENDEDORES ===========================
+CREATE TABLE vendedores (
+    idVendedor INT PRIMARY KEY,
+    cpf VARCHAR(20) NOT NULL UNIQUE,
+    nome VARCHAR(100) NOT NULL,
+    cidade VARCHAR(100),
+    uf VARCHAR(2),
+    idConcessionaria INT,
+    FOREIGN KEY (idConcessionaria) REFERENCES concessionarias(idConcessionaria)
+);
+-- =========================== VENDAS ===========================
+CREATE TABLE vendas (
+    idVenda INT PRIMARY KEY,
+    data_venda DATE NOT NULL,
+    idCliente INT NOT NULL,
+    idVendedor INT NOT NULL,
+    FOREIGN KEY (idCliente) REFERENCES clientes(idCliente),
+    FOREIGN KEY (idVendedor) REFERENCES vendedores(idVendedor)
+);
+
+
+-- =========================== VEÍCULOS ===========================
+CREATE TABLE veiculos (
+    idVeiculo INT PRIMARY KEY,
+    ano INT NOT NULL,
+    modelo VARCHAR(100) NOT NULL,
+    preco INT NOT NULL,
+    idVenda INT,
+    idConcessionaria INT NOT NULL,
+    FOREIGN KEY (idVenda) REFERENCES vendas(idVenda),
+    FOREIGN KEY (idConcessionaria) REFERENCES concessionarias(idConcessionaria)
+);
+
+-- =========================== SERVIÇOS ===========================
+CREATE TABLE servicos (
+    idServico INT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    descricao VARCHAR(300)
+);
+
+-- =========================== SERVIÇOS OFERECIDOS ===========================
+CREATE TABLE servicos_oferecidos (
+    idServicoOferecido INT PRIMARY KEY,
+    idConcessionaria INT NOT NULL,
+    idServico INT NOT NULL,
+    FOREIGN KEY (idConcessionaria) REFERENCES concessionarias(idConcessionaria),
+    FOREIGN KEY (idServico) REFERENCES servicos(idServico)
+);
+
+-- =========================== ATENDIMENTOS ===========================
+CREATE TABLE atendimentos (
+    idAtendimento INT PRIMARY KEY,
+    data_atendimento DATE NOT NULL,
+    observacoes VARCHAR(300),
+    idCliente INT NOT NULL,
+    idServicoOferecido INT NOT NULL,
+    FOREIGN KEY (idCliente) REFERENCES clientes(idCliente),
+    FOREIGN KEY (idServicoOferecido) REFERENCES servicos_oferecidos(idServicoOferecido)
+);
